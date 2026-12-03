@@ -1,0 +1,8 @@
+# Python
+__pycache__/
+*.pyc
+# Secrets — never commit these (Kiroween 2026-11-27 tips email: no API keys in the public repo)
+.env
+.env.*
+# Do NOT ignore .kiro — the Kiroween judges check /.kiro at the repo root
+# (specs / steering / hooks). Nothing below excludes it.
