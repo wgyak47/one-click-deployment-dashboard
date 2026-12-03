@@ -1,0 +1,1 @@
+{"action":"GET the deployed app's /healthz endpoint and record ok/fail on the deployment","implementation":"health_check() in app.py, called at the end of run_deploy() and after rollback","name":"health-check-after-deploy","when":"after each deploy completes"}
