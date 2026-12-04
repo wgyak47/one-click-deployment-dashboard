@@ -117,27 +117,59 @@ PAGE = """<!doctype html>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>One-Click Deployment Dashboard</title>
 <style>
-body{font-family:system-ui,sans-serif;max-width:720px;margin:40px auto;padding:0 16px}
-input{width:70%;padding:8px}button{padding:8px 14px;margin-left:6px}
-.card{border:1px solid #ccc;border-radius:8px;padding:12px;margin:12px 0}
-.live{color:green}.failed{color:red}.building,.queued{color:#a60}
+*{box-sizing:border-box}
+body{font-family:system-ui,-apple-system,"Segoe UI",sans-serif;background:#f2f4f8;color:#17202b;margin:0}
+.wrap{max-width:760px;margin:0 auto;padding:36px 18px 56px}
+header{margin-bottom:20px}
+h1{font-size:27px;margin:0 0 6px;letter-spacing:-.02em}
+.sub{color:#5b6b7f;margin:0;font-size:15px}
+.panel{background:#fff;border:1px solid #e3e8f0;border-radius:14px;box-shadow:0 1px 3px rgba(16,24,40,.06);padding:18px;margin:16px 0}
+form{display:flex;gap:10px;flex-wrap:wrap}
+input{flex:1 1 320px;padding:11px 13px;border:1px solid #cbd5e1;border-radius:10px;font-size:15px}
+input:focus{outline:2px solid rgba(37,99,235,.25);border-color:#2563eb}
+button{padding:11px 16px;border-radius:10px;border:1px solid transparent;font-size:14px;cursor:pointer;background:#2563eb;color:#fff;font-weight:600}
+button:hover{background:#1d4ed8}
+button.ghost{background:#fff;color:#334155;border-color:#cbd5e1}
+button.ghost:hover{background:#f1f5f9}
+.meta{margin:12px 0 0;font-size:13px;color:#64748b}
+.meta a{color:#2563eb;text-decoration:none}
+.card{background:#fff;border:1px solid #e3e8f0;border-radius:14px;box-shadow:0 1px 3px rgba(16,24,40,.06);padding:16px 18px;margin:12px 0}
+.repo{font-weight:600;word-break:break-all}
+.row{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:8px;font-size:14px;color:#475569}
+.pill{display:inline-block;padding:2px 10px;border-radius:999px;font-size:12.5px;font-weight:600;background:#e2e8f0;color:#475569}
+.pill.live{background:#dcf5e5;color:#15803d}
+.pill.failed{background:#fde3e3;color:#b91c1c}
+.pill.building,.pill.queued{background:#fdf0d5;color:#b45309}
+.dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:#94a3b8}
+.dot.ok{background:#22c55e}.dot.fail{background:#ef4444}
+.card a{color:#2563eb;text-decoration:none;font-weight:600}
+.card button{padding:6px 12px;font-size:13px;background:#fff;color:#334155;border-color:#cbd5e1}
+.card button:hover{background:#f1f5f9}
+.empty{color:#64748b;background:#fff;border:1px dashed #cbd5e1;border-radius:14px;padding:22px;text-align:center}
 </style></head><body>
+<div class="wrap">
+<header>
 <h1>One-Click Deployment Dashboard</h1>
-<p>Paste a public GitHub repo URL, click Deploy.</p>
+<p class="sub">Paste a public GitHub repo URL, click Deploy — live in seconds, with automatic health checks and one-click rollback.</p>
+</header>
+<div class="panel">
 <form id="f"><input id="repo" placeholder="https://github.com/user/repo" required>
 <button type="submit">Deploy</button>
-<button type="button" id="fail">Simulate failed deploy</button></form>
-<p><a href="/healthz">Dashboard /healthz</a></p>
+<button type="button" id="fail" class="ghost">Simulate failed deploy</button></form>
+<p class="meta">A health check runs automatically after every deploy · <a href="/healthz">Dashboard /healthz</a></p>
+</div>
 <div id="list"></div>
+</div>
 <script>
 async function refresh(){
   const r = await fetch('/api/deployments'); const items = await r.json();
   document.getElementById('list').innerHTML = items.map(d =>
-    `<div class="card"><b>${d.repo_url}</b><br>Status: <span class="${d.status}">${d.status}</span>` +
-    ` &middot; Health: ${d.health}` +
-    (d.url ? ` &middot; <a href="${d.url}" target="_blank">open app</a> <a href="${d.url}healthz" target="_blank">/healthz</a>` : '') +
+    `<div class="card"><div class="repo">${d.repo_url}</div><div class="row">` +
+    `<span class="pill ${d.status}">${d.status}</span>` +
+    `<span><span class="dot ${d.health}"></span> Health: ${d.health}</span>` +
+    (d.url ? ` <a href="${d.url}" target="_blank">open app</a> <a href="${d.url}healthz" target="_blank">/healthz</a>` : '') +
     (d.status === 'live' ? ` <button onclick="rollback(${d.id})">Rollback to previous</button>` : '') +
-    `</div>`).join('') || '<p>No deployments yet.</p>';
+    `</div></div>`).join('') || '<div class="empty">No deployments yet. Deploy your first repo above.</div>';
 }
 async function rollback(id){
   await fetch('/api/rollback', {method:'POST',
